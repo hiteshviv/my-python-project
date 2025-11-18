@@ -1,0 +1,78 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>{% block title %}Smart Attendance{% endblock %}</title>
+
+  <!-- Tailwind -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Feather Icons -->
+  <script src="https://unpkg.com/feather-icons"></script>
+
+  <style>
+    body { background: radial-gradient(circle at top left, #0f172a, #1e293b, #0f172a); }
+    .container-narrow { max-width: 1200px; }
+  </style>
+  {% block head %}{% endblock %}
+</head>
+<body class="text-slate-100 min-h-screen flex flex-col">
+
+  <!-- NAVBAR -->
+  <nav class="sticky top-0 z-40 border-b border-slate-700/50 bg-slate-900/70 backdrop-blur">
+  <div class="mx-auto container-narrow px-4 py-3 flex items-center justify-between">
+
+    <!-- ✅ LOGO ONLY (clicking logo goes Home, but text isn't shown) -->
+    <a href="{% url 'home' %}" class="flex items-center space-x-2">
+      <i data-feather="cpu" class="text-blue-400"></i>
+      <span class="font-semibold text-blue-300">Smart Attendance</span>
+    </a>
+
+    <!-- ✅ NAVIGATION ITEMS WITHOUT HOME -->
+    <div class="hidden md:flex items-center space-x-4 text-slate-300">
+      <a class="hover:text-blue-400" href="{% url 'dashboard' %}">Dashboard</a>
+      <a class="hover:text-blue-400" href="{% url 'search_student' %}">Search</a>
+      <a class="hover:text-blue-400" href="{% url 'today_attendance' %}">Today</a>
+      <a class="hover:text-blue-400" href="{% url 'attendance_report' %}">Report</a>
+      <a class="hover:text-blue-400" href="{% url 'capture' %}">Capture</a>
+
+      <a class="ml-2 px-3 py-1 rounded bg-yellow-400 text-black font-medium hover:bg-yellow-300" href="/admin/">
+        <i data-feather="shield" class="inline w-4 h-4 -mt-1 mr-1"></i> Admin
+      </a>
+
+      {% if request.user.is_authenticated %}
+        <a class="hover:text-red-300" href="{% url 'logout' %}">Logout</a>
+      {% else %}
+        <a class="hover:text-green-300" href="{% url 'login' %}">Login</a>
+      {% endif %}
+    </div>
+
+    <button id="mobileBtn" class="md:hidden p-2 rounded hover:bg-slate-800">
+      <i data-feather="menu" class="text-blue-300"></i>
+    </button>
+  </div>
+</nav>
+
+
+  <!-- PAGE -->
+  <main class="flex-1 mx-auto container-narrow px-4 py-8">
+    {% block content %}{% endblock %}
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="border-t border-slate-800/60 bg-slate-900/60">
+    <div class="mx-auto container-narrow px-4 py-4 text-sm text-slate-400">
+      © {{ now|date:"Y" }} Smart Attendance · Built with 💙
+    </div>
+  </footer>
+
+  <script>
+    feather.replace();
+    const b = document.getElementById('mobileBtn');
+    const m = document.getElementById('mobileMenu');
+    if (b && m) b.onclick = () => m.classList.toggle('hidden');
+  </script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

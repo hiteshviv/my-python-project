@@ -1,0 +1,63 @@
+{% extends "attendance/base.html" %}
+{% load static %}
+{% block title %}Search · Smart Attendance{% endblock %}
+
+{% block content %}
+
+<h1 class="text-3xl font-bold text-blue-400 mb-6">Search Student</h1>
+
+<!-- ✅ Search Bar -->
+<form method="get" action="{% url 'search_student' %}" class="mb-6 flex gap-3">
+  <input type="text" name="q" placeholder="Enter name or roll number"
+         class="flex-1 p-3 rounded-lg bg-slate-800 border border-slate-700 text-white"
+         value="{{ query|default_if_none:'' }}">
+  <button class="px-5 rounded-lg bg-blue-600 hover:bg-blue-700">Search</button>
+</form>
+
+<!-- ✅ Now the Back to Home button UNDER the search bar -->
+<a href="{% url 'home' %}"
+   class="inline-flex items-center mb-6 px-4 py-2 bg-blue-600 hover:bg-blue-700 
+          text-white rounded-lg shadow transition">
+    ← Back to Home
+</a>
+
+{% if query %}
+  {% if not_found %}
+    <p class="text-red-400 font-medium mt-3">No student found for “{{ query }}”.</p>
+  {% endif %}
+{% endif %}
+
+{% if results %}
+<div class="space-y-3 mt-6">
+  {% for student in results %}
+  <div class="flex items-center gap-4 p-4 rounded-xl bg-slate-800 border border-slate-700">
+
+    <!-- Photo -->
+    <div class="w-14 h-14 rounded-lg overflow-hidden border border-slate-600">
+      {% if student.photo %}
+        <img src="{{ student.photo.url }}" class="w-full h-full object-cover">
+      {% else %}
+        <img src="{% static 'img/default.png' %}" class="w-full h-full object-cover">
+      {% endif %}
+    </div>
+
+    <!-- Info -->
+    <div class="flex-1">
+      <a href="{% url 'student_profile' student.roll_no %}"
+         class="text-blue-300 font-semibold hover:underline">
+         {{ student.name }}
+      </a>
+      <div class="text-slate-400 text-sm">Roll: {{ student.roll_no }}</div>
+    </div>
+
+    <!-- Open Button -->
+    <a class="px-3 py-1 rounded bg-slate-700 hover:bg-slate-600"
+       href="{% url 'student_profile' student.roll_no %}">
+      Open
+    </a>
+  </div>
+  {% endfor %}
+</div>
+{% endif %}
+
+{% endblock %}

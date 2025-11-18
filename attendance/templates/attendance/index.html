@@ -1,0 +1,374 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SmartFace Attendance Tracker</title>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/feather-icons"></script>
+
+    <style>
+        /* ✅ Your styles kept unchanged */
+        #splash { position: fixed; inset: 0; background:#0f172a; display:flex; 
+            align-items:center; justify-content:center; z-index:2000; opacity:1;
+            transition: opacity 1.4s ease; }
+        .splash-title{ font-size:3.5rem; font-weight:bold; color:#60a5fa;
+            letter-spacing:4px; opacity:0; animation:scaleIn 1.2s ease forwards;
+            text-shadow:0 0 25px rgba(96,165,250,0.7); }
+        @keyframes scaleIn{ from{transform:scale(0.7);opacity:0;}
+                            to{transform:scale(1);opacity:1;} }
+        @keyframes flicker{0%,100%{opacity:1;text-shadow:0 0 20px #60a5fa;}
+                           50%{opacity:.8;text-shadow:0 0 35px #3b82f6;} }
+        #typewriter{ animation:flicker 2s infinite; }
+
+        .orb{ position:fixed; width:280px; height:280px; border-radius:50%;
+            filter:blur(120px); opacity:.35; z-index:-1; animation:float 12s infinite alternate; }
+        .orb1{ background:#2563eb; top:10%; left:10%; }
+        .orb2{ background:#34d399; bottom:5%; right:15%; }
+
+        @keyframes float{ from{ transform:translateY(0);}
+                          to{ transform:translateY(-40px);} }
+
+        .animate-page{ animation:fadeSlideUp 1s ease forwards; opacity:0; }
+        @keyframes fadeSlideUp{0%{opacity:0;transform:translateY(25px);}
+                               100%{opacity:1;transform:translateY(0);} }
+
+        .navbar{ animation:fadeIn 1.3s ease; }
+        @keyframes fadeIn{from{opacity:0;transform:translateY(-10px);}
+                          to{opacity:1;transform:translateY(0);} }
+
+        .hover-glow:hover{ box-shadow:0 0 25px rgba(96,165,250,0.4);
+            transform:scale(1.02); transition:.3s ease; }
+
+        .row-animate{ animation:rowFade .6s ease forwards; opacity:0; }
+        @keyframes rowFade{ from{opacity:0; transform:translateX(-15px);}
+                            to{opacity:1; transform:translateX(0);} }
+
+        body { font-family:'Times New Roman', Times, serif;
+            background: radial-gradient(circle at top left,#0f172a,#1e293b,#0f172a);
+            color:#f1f5f9; overflow-x:hidden; }
+    </style>
+</head>
+
+<body class="min-h-screen flex flex-col">
+
+<!-- ✅ Splash Screen -->
+<div id="splash">
+    <h1 class="splash-title"><span id="typewriter"></span></h1>
+</div>
+
+<!-- ✅ ✅ ✅ UPDATED ANIMATION SCRIPT (PLAYS ONLY ONCE) -->
+<script>
+    const text = "SmartFace Attendance System";
+    let index = 0;
+
+    function typeEffect() {
+        if (index < text.length) {
+            document.getElementById("typewriter").innerHTML += text.charAt(index++);
+            setTimeout(typeEffect, 75);
+        }
+    }
+
+    const introPlayed = localStorage.getItem("intro_played");
+
+    window.addEventListener("load", () => {
+
+        if (!introPlayed) {
+            // ✅ First time → show animation
+            localStorage.setItem("intro_played", "yes");
+
+            setTimeout(typeEffect, 300);
+
+            setTimeout(() => {
+                document.getElementById("splash").style.opacity = "0";
+                setTimeout(() => document.getElementById("splash").style.display = "none", 1400);
+            }, 3500);
+
+        } else {
+            // ✅ Already watched → hide instantly
+            const splash = document.getElementById("splash");
+            splash.style.opacity = "0";
+            splash.style.display = "none";
+        }
+    });
+</script>
+
+<!-- ✅ Background Orbs -->
+<div class="orb orb1"></div>
+<div class="orb orb2"></div>
+
+<!-- ✅ Navbar -->
+<nav class="navbar w-full shadow-md"
+     style="background:rgba(15,23,42,0.8); backdrop-filter:blur(10px);">
+    <div class="container mx-auto flex justify-between items-center px-6 py-4">
+        <div class="flex items-center space-x-2">
+            <i data-feather="cpu" class="text-blue-400"></i>
+            <span class="text-xl font-semibold text-blue-300">Smart Attendance</span>
+        </div>
+
+        <div class="hidden md:flex space-x-4 items-center">
+            <a href="{% url 'home' %}" class="text-green-300 font-semibold">Home</a>
+            <a href="{% url 'dashboard' %}" class="text-green-300 font-semibold">Dashboard</a>
+            <a href="{% url 'search_student' %}" class="text-green-300 font-semibold">Search Students</a>
+            <a href="{% url 'today_attendance' %}" class="text-green-300 font-semibold">Today’s Attendance</a>
+            <a href="{% url 'attendance_report' %}" class="text-green-300 font-semibold">Reports</a>
+            <a href="{% url 'add_student' %}" class="text-green-300 font-semibold">Add Student</a>
+
+            <a href="/admin/"
+               class="ml-4 bg-yellow-400 text-black font-semibold px-4 py-2 rounded-lg flex items-center">
+                <i data-feather="shield" class="mr-2 w-4 h-4"></i> Admin
+            </a>
+        </div>
+    </div>
+</nav>
+
+<!-- ✅ Main Dashboard -->
+<main class="flex-grow container mx-auto px-4 py-10 animate-page">
+
+    <div class="grid md:grid-cols-2 gap-10 mb-12">
+
+        <!-- ✅ Capture Faces Panel -->
+        <div class="bg-slate-800 rounded-2xl p-6 shadow-lg hover-glow">
+            <div class="flex items-center mb-4">
+                <i data-feather="camera" class="text-blue-400"></i>
+                <h3 class="text-2xl font-semibold ml-3">Capture Faces</h3>
+            </div>
+
+            <p class="text-gray-300 mb-6">Use your webcam to register student faces.</p>
+
+            <div class="flex flex-col items-center">
+                <video id="video" width="320" height="240" autoplay class="rounded-lg shadow-md mb-4"></video>
+
+                <a href="{% url 'capture' %}"
+                   class="px-6 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-semibold">
+                    Capture Face
+                </a>
+            </div>
+        </div>
+
+        <!-- ✅ Recognize & Record Panel -->
+        <div class="bg-slate-800 rounded-2xl p-6 shadow-lg hover-glow">
+            <div class="flex items-center mb-4">
+                <i data-feather="user-check" class="text-green-400"></i>
+                <h3 class="text-2xl font-semibold ml-3">Recognize & Record</h3>
+            </div>
+
+            <div id="rec_status" class="mb-5">
+                <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-slate-700 text-gray-200 text-sm">
+                    <i data-feather="activity" class="w-4 h-4"></i>
+                    <span>Waiting for recognition…</span>
+                </span>
+            </div>
+
+            <div class="grid sm:grid-cols-3 gap-6 items-center">
+                <div class="flex justify-center">
+                    <img id="rec_photo" src="" class="w-28 h-28 rounded-full border hidden object-cover">
+                    <div id="rec_placeholder"
+                         class="w-28 h-28 rounded-full border border-slate-600 shadow-md flex items-center justify-center">
+                        <i data-feather="user" class="w-10 h-10 text-gray-500"></i>
+                    </div>
+                </div>
+
+                <div class="sm:col-span-2 grid grid-cols-2 gap-3">
+                    <div><p class="text-gray-400 text-sm">Name</p><p id="rec_name" class="text-white font-semibold">—</p></div>
+                    <div><p class="text-gray-400 text-sm">Roll No</p><p id="rec_roll" class="text-white font-semibold">—</p></div>
+                    <div><p class="text-gray-400 text-sm">Time</p><p id="rec_time" class="text-white font-semibold">—</p></div>
+
+                    <div>
+                        <p class="text-gray-400 text-sm">Status</p>
+                        <span id="rec_badge"
+                              class="inline-flex items-center gap-2 bg-slate-700 text-gray-200 px-3 py-1 rounded-full text-sm">
+                            <i data-feather="clock" class="w-4 h-4"></i>
+                            <span>Waiting</span>
+                        </span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="mt-6">
+                <p class="text-gray-300 font-semibold mb-3">Recent Scans</p>
+                <ul id="rec_recent" class="space-y-2"></ul>
+            </div>
+        </div>
+    </div>
+
+    <!-- ✅ Live Attendance Dashboard -->
+    <div class="bg-slate-900 rounded-2xl p-6 shadow-lg hover-glow">
+
+        <h2 class="text-3xl font-bold text-blue-300 mb-6">Live Attendance Dashboard</h2>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-6 mb-6">
+            <div class="bg-blue-950/40 rounded-xl p-4 text-center">
+                <p class="text-blue-400 font-semibold">Total Present</p>
+                <h3 id="present_count" class="text-3xl font-bold">0</h3>
+            </div>
+
+            <div class="bg-green-950/40 rounded-xl p-4 text-center">
+                <p class="text-green-400 font-semibold">On Time</p>
+                <h3 id="ontime_count" class="text-3xl font-bold">0</h3>
+            </div>
+
+            <div class="bg-red-950/40 rounded-xl p-4 text-center">
+                <p class="text-red-400 font-semibold">Absent</p>
+                <h3 id="absent_count" class="text-3xl font-bold">0</h3>
+            </div>
+        </div>
+
+        <div class="overflow-x-auto rounded-xl">
+            <table class="min-w-full divide-y divide-gray-700">
+                <thead class="bg-slate-800 text-gray-300">
+                    <tr>
+                        <th class="px-6 py-3 text-left">Name</th>
+                        <th class="px-6 py-3 text-left">Status</th>
+                        <th class="px-6 py-3 text-left">Time</th>
+                    </tr>
+                </thead>
+
+                <tbody id="attendance_table" class="divide-y divide-gray-800 text-gray-300"></tbody>
+            </table>
+        </div>
+    </div>
+</main>
+
+<!-- ✅ Final JavaScript (unchanged) -->
+<script>
+feather.replace();
+
+navigator.mediaDevices.getUserMedia({ video:true })
+  .then(stream => video.srcObject = stream)
+  .catch(() => console.warn("Camera blocked."));
+
+function flash(el, klass="ring-2 ring-green-400") {
+  if (!el) return;
+  el.classList.add(klass);
+  setTimeout(() => el.classList.remove(klass), 600);
+}
+
+function updateRecognizePanel(data) {
+  const status = document.getElementById("rec_status");
+  const nameEl = document.getElementById("rec_name");
+  const rollEl = document.getElementById("rec_roll");
+  const timeEl = document.getElementById("rec_time");
+  const badge = document.getElementById("rec_badge");
+  const photo = document.getElementById("rec_photo");
+  const placeholder = document.getElementById("rec_placeholder");
+  const recent = document.getElementById("rec_recent");
+
+  if (!data.students || data.students.length === 0) {
+    status.innerHTML = `
+      <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-slate-700 text-gray-200 text-sm">
+        <i data-feather="activity" class="w-4 h-4"></i>
+        <span>Waiting for recognition…</span>
+      </span>`;
+    nameEl.textContent = rollEl.textContent = timeEl.textContent = "—";
+    badge.className = "inline-flex items-center gap-2 bg-slate-700 text-gray-200 px-3 py-1 rounded-full text-sm";
+    badge.innerHTML = `<i data-feather="clock" class="w-4 h-4"></i><span>Waiting</span>`;
+    photo.classList.add("hidden");
+    placeholder.classList.remove("hidden");
+    recent.innerHTML = `<li class="text-gray-400 text-sm">No scans yet today.</li>`;
+    feather.replace();
+    return;
+  }
+
+  const latest = data.students[0];
+
+  status.innerHTML = `
+    <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-green-600/20 text-green-300 text-sm">
+      <i data-feather="check-circle" class="w-4 h-4"></i>
+      <span>Attendance Marked</span>
+    </span>`;
+
+  nameEl.textContent = latest.name;
+  rollEl.textContent = latest.roll_no;
+  timeEl.textContent = latest.time;
+
+  badge.className = "inline-flex items-center gap-2 bg-green-600/30 text-green-300 px-3 py-1 rounded-full text-sm";
+  badge.innerHTML = `<i data-feather="check-circle" class="w-4 h-4"></i><span>Present</span>`;
+
+  if (latest.photo) {
+    photo.src = latest.photo;
+    photo.classList.remove("hidden");
+    placeholder.classList.add("hidden");
+  } else {
+    photo.classList.add("hidden");
+    placeholder.classList.remove("hidden");
+  }
+
+  recent.innerHTML = "";
+  data.students.slice(0, 5).forEach(s => {
+    recent.innerHTML += `
+      <li class="flex items-center justify-between bg-slate-900/50 rounded-lg px-3 py-2">
+        <div class="flex items-center gap-2">
+          <i data-feather="check" class="w-4 h-4 text-green-400"></i>
+          <span class="text-gray-200">${s.name}</span>
+          <span class="text-gray-400 text-sm">(${s.roll_no})</span>
+        </div>
+        <span class="text-gray-400 text-sm">${s.time}</span>
+      </li>`;
+  });
+
+  flash(document.querySelector(".hover-glow"));
+  feather.replace();
+}
+
+function renderAttendanceTable(data) {
+  document.getElementById("present_count").textContent = data.present_today;
+  document.getElementById("ontime_count").textContent = data.present_today;
+  document.getElementById("absent_count").textContent = data.absent_today;
+
+  const table = document.getElementById("attendance_table");
+  table.innerHTML = "";
+
+  if (!data.students || data.students.length === 0) {
+    table.innerHTML = `
+      <tr>
+        <td colspan="3" class="px-6 py-4 text-center text-gray-400">
+          No students present yet.
+        </td>
+      </tr>`;
+    return;
+  }
+
+  data.students.forEach(s => {
+    table.innerHTML += `
+      <tr class="row-animate hover:bg-slate-800/60 transition">
+        <td class="px-6 py-4 flex items-center space-x-3">
+          <div class="w-10 h-10 bg-blue-500/20 flex items-center justify-center rounded-full overflow-hidden">
+            ${s.photo ? `<img src="${s.photo}" class="w-10 h-10 object-cover">` 
+                      : `<i data-feather="user" class="w-5 h-5 text-blue-300"></i>`}
+          </div>
+          <div>
+            <p class="font-semibold text-white">${s.name}</p>
+            <p class="text-sm text-gray-400">Roll: ${s.roll_no}</p>
+          </div>
+        </td>
+        <td class="px-6 py-4">
+          <span class="bg-green-600/30 text-green-400 px-3 py-1 rounded-full text-sm font-semibold">Present</span>
+        </td>
+        <td class="px-6 py-4">
+          <span class="bg-slate-700 px-3 py-1 rounded-full text-sm text-gray-200">${s.time}</span>
+        </td>
+      </tr>`;
+  });
+
+  feather.replace();
+}
+
+function loadAttendanceData() {
+  fetch("/attendance_data/")
+    .then(res => res.json())
+    .then(data => {
+      renderAttendanceTable(data);
+      updateRecognizePanel(data);
+    })
+    .catch(console.error);
+}
+
+loadAttendanceData();
+setInterval(loadAttendanceData, 3000);
+</script>
+
+</body>
+</html>

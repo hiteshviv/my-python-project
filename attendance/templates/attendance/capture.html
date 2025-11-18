@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Capture Face</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+
+<body class="bg-slate-900 text-white p-8">
+
+    <h1 class="text-3xl font-bold text-blue-300 mb-6">Capture Student Face</h1>
+
+    <!-- ✅ Camera Box -->
+    <div class="flex flex-col items-center">
+
+        <div class="relative">
+            <video id="video" width="380" height="300" autoplay 
+                   class="rounded-lg border-4 border-blue-500 shadow-lg"></video>
+
+            <!-- ✅ Status Overlay -->
+            <div id="statusBox"
+                 class="absolute top-0 left-0 w-full h-full flex items-center justify-center bg-black/60 text-xl font-bold hidden">
+            </div>
+        </div>
+
+        <!-- ✅ Capture Button -->
+        <button id="captureBtn"
+                class="mt-5 px-6 py-3 bg-blue-600 hover:bg-blue-700 rounded-lg text-lg font-semibold">
+            📸 Capture Image
+        </button>
+
+        <!-- ✅ Image Preview -->
+        <div id="previewContainer" class="mt-6 hidden">
+            <h2 class="text-xl font-semibold mb-3">✅ Captured Image:</h2>
+            <img id="capturedImage" class="rounded-lg border-2 border-green-400 shadow-lg">
+        </div>
+
+    </div>
+
+    <script>
+        // ✅ Access Camera
+        const video = document.getElementById("video");
+        const statusBox = document.getElementById("statusBox");
+        const previewContainer = document.getElementById("previewContainer");
+        const capturedImage = document.getElementById("capturedImage");
+
+        navigator.mediaDevices.getUserMedia({ video: true })
+        .then(stream => video.srcObject = stream)
+        .catch(err => alert("Camera not accessible"));
+
+        // ✅ Capture Button Click
+        document.getElementById("captureBtn").addEventListener("click", () => {
+            statusBox.classList.remove("hidden");
+            statusBox.innerHTML = "⏳ Capturing...";
+
+            // ✅ Draw video frame to canvas
+            const canvas = document.createElement("canvas");
+            canvas.width = video.videoWidth;
+            canvas.height = video.videoHeight;
+            canvas.getContext("2d").drawImage(video, 0, 0);
+
+            const imgData = canvas.toDataURL("image/jpeg");
+
+            // ✅ Show preview
+            capturedImage.src = imgData;
+            previewContainer.classList.remove("hidden");
+
+            // ✅ Send to backend
+            fetch("/recognize_face/", {
+                method: "POST",
+                body: JSON.stringify({ image: imgData }),
+                headers: { "Content-Type": "application/json" }
+            })
+            .then(res => res.json())
+            .then(data => {
+                if (data.success) {
+                    statusBox.innerHTML = "✅ Face Saved & Verified!";
+                } else {
+                    statusBox.innerHTML = "❌ Face Not Recognized";
+                }
+
+                setTimeout(() => {
+                    statusBox.classList.add("hidden");
+                }, 2500);
+            });
+        });
+    </script>
+
+</body>
+</html>

@@ -1,0 +1,120 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Live Attendance Dashboard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+
+<body class="bg-gray-900 text-white p-6">
+
+    <h1 class="text-3xl font-bold mb-8">📊 Live Attendance Dashboard</h1>
+
+    <!-- Summary Box -->
+    <div class="grid grid-cols-3 gap-6 mb-10">
+        <div class="bg-gray-800 p-6 rounded-xl shadow">
+            <h2 class="text-xl font-semibold">Total Students</h2>
+            <p id="total_students" class="text-4xl mt-3">0</p>
+        </div>
+
+        <div class="bg-gray-800 p-6 rounded-xl shadow">
+            <h2 class="text-xl font-semibold">Present Today</h2>
+            <p id="present_today" class="text-4xl mt-3">0</p>
+        </div>
+
+        <div class="bg-gray-800 p-6 rounded-xl shadow">
+            <h2 class="text-xl font-semibold">Absent Today</h2>
+            <p id="absent_today" class="text-4xl mt-3">0</p>
+        </div>
+    </div>
+
+    <!-- Chart -->
+    <div class="bg-gray-800 p-6 rounded-xl shadow mb-10">
+        <canvas id="attendanceChart" height="100"></canvas>
+    </div>
+
+    <!-- Real-Time Table -->
+    <h2 class="text-2xl font-bold mb-4">✅ Present Students (Real-Time)</h2>
+
+    <div class="bg-gray-800 rounded-xl shadow overflow-hidden">
+        <table class="w-full text-left">
+            <thead class="bg-gray-700">
+                <tr>
+                    <th class="p-3">Roll No</th>
+                    <th class="p-3">Name</th>
+                    <th class="p-3">Time</th>
+                </tr>
+            </thead>
+            <tbody id="live_table" class="divide-y divide-gray-700">
+                <!-- Auto-filled by JavaScript -->
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Real-time JS -->
+    <script>
+        const ctx = document.getElementById('attendanceChart').getContext('2d');
+
+        var chart = new Chart(ctx, {
+            type: 'bar',
+            data: {
+                labels: ['Present', 'Absent'],
+                datasets: [{
+                    label: 'Students',
+                    data: [0, 0],
+                    backgroundColor: ['#10B981', '#EF4444']
+                }]
+            },
+            options: { responsive: true }
+        });
+
+        // Fetch Dashboard Data
+        function updateDashboard() {
+
+            fetch("/attendance_data/")
+            .then(res => res.json())
+            .then(data => {
+
+                document.getElementById("total_students").innerText = data.total_students;
+                document.getElementById("present_today").innerText = data.present_today;
+                document.getElementById("absent_today").innerText = data.absent_today;
+
+                // Update chart
+                chart.data.datasets[0].data = [
+                    data.present_today,
+                    data.absent_today
+                ];
+                chart.update();
+
+                // Update table
+                const table = document.getElementById("live_table");
+                table.innerHTML = "";
+
+                if (data.students.length === 0) {
+                    table.innerHTML = `
+                        <tr><td colspan="3" class="p-4 text-center text-gray-400">
+                            No students marked present yet.
+                        </td></tr>
+                    `;
+                } else {
+                    data.students.forEach(s => {
+                        table.innerHTML += `
+                            <tr class="hover:bg-gray-700">
+                                <td class="p-3">${s.roll_no}</td>
+                                <td class="p-3">${s.name}</td>
+                                <td class="p-3">${s.time}</td>
+                            </tr>
+                        `;
+                    });
+                }
+            });
+        }
+
+        updateDashboard(); // run immediately
+        setInterval(updateDashboard, 5000); // Refresh every 5 seconds
+    </script>
+
+</body>
+</html>

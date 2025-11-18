@@ -1,0 +1,51 @@
+{% extends "attendance/base.html" %}
+{% load static %}
+{% block title %}Profile · {{ student.name }}{% endblock %}
+
+{% block content %}
+<h1 class="text-3xl font-bold text-blue-400 mb-6">Student Profile</h1>
+
+<div class="bg-slate-800 p-6 rounded-xl border border-slate-700 mb-6 flex items-center gap-6">
+  <div class="w-28 h-28 rounded-xl overflow-hidden border-2 border-blue-500">
+    {% if student.photo %}<img src="{{ student.photo.url }}" class="w-full h-full object-cover">
+    {% else %}<img src="{% static 'img/default.png' %}" class="w-full h-full object-cover">{% endif %}
+  </div>
+  <div>
+    <div class="text-2xl font-bold">{{ student.name }}</div>
+    <div class="text-slate-300">Roll No: {{ student.roll_no }}</div>
+    <div class="mt-1 text-slate-300">Attendance: <span class="text-blue-300 font-semibold">{{ percentage }}%</span></div>
+  </div>
+</div>
+
+<div class="bg-slate-800 p-6 rounded-xl border border-slate-700">
+  <h2 class="text-xl font-semibold text-blue-300 mb-4">Recent Attendance</h2>
+  {% if attendance_logs %}
+  <div class="overflow-x-auto">
+    <table class="w-full text-left">
+      <thead class="bg-slate-700">
+        <tr>
+          <th class="p-3">Date</th>
+          <th class="p-3">Time</th>
+          <th class="p-3">Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for a in attendance_logs %}
+        <tr class="border-b border-slate-700 hover:bg-slate-700">
+          <td class="p-3">{{ a.date|date:"Y-m-d" }}</td>
+          <td class="p-3">{{ a.time|time:"h:i A" }}</td>
+          <td class="p-3 text-emerald-400 font-medium">Present</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <p class="text-slate-400">No attendance records found.</p>
+  {% endif %}
+</div>
+
+<div class="mt-6">
+  <a href="{% url 'search_student' %}" class="px-4 py-2 rounded bg-slate-700 hover:bg-slate-600">← Back to Search</a>
+</div>
+{% endblock %}

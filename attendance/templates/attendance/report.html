@@ -1,0 +1,64 @@
+{% extends "attendance/base.html" %}
+{% load static %}
+{% block title %}Report · Smart Attendance{% endblock %}
+{% block content %}
+
+<h1 class="text-3xl font-bold mb-6 text-blue-400">📊 Attendance Report</h1>
+
+<div class="bg-slate-800 p-6 rounded-xl shadow-lg mb-6 border border-slate-700">
+  <h2 class="text-xl font-semibold mb-4 text-gray-200">Filter Attendance</h2>
+  <form method="get" class="grid grid-cols-1 md:grid-cols-3 gap-6">
+    <div>
+      <label class="text-gray-300">Start Date</label>
+      <input type="date" name="start" value="{{ start_date }}"
+             class="w-full mt-2 p-2 rounded bg-slate-700 border border-gray-600 text-white">
+    </div>
+    <div>
+      <label class="text-gray-300">End Date</label>
+      <input type="date" name="end" value="{{ end_date }}"
+             class="w-full mt-2 p-2 rounded bg-slate-700 border border-gray-600 text-white">
+    </div>
+    <div class="flex items-end">
+      <button type="submit" class="w-full bg-blue-600 hover:bg-blue-700 text-white p-3 rounded-lg">Apply Filter</button>
+    </div>
+  </form>
+
+  {% if start_date and end_date %}
+  <div class="mt-4">
+    <a href="?start={{ start_date }}&end={{ end_date }}&export=true"
+       class="bg-green-600 hover:bg-green-700 px-4 py-3 rounded-lg text-white">⬇ Export CSV</a>
+  </div>
+  {% endif %}
+</div>
+
+<div class="bg-slate-800 p-6 rounded-xl border border-slate-700">
+  <h2 class="text-2xl font-semibold mb-4 text-blue-300">Attendance Records</h2>
+  {% if records %}
+  <div class="overflow-x-auto">
+    <table class="w-full text-left">
+      <thead>
+        <tr class="bg-slate-700 text-gray-200">
+          <th class="p-3">Roll No</th>
+          <th class="p-3">Name</th>
+          <th class="p-3">Date</th>
+          <th class="p-3">Time</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for rec in records %}
+        <tr class="border-b border-slate-700 hover:bg-slate-700">
+          <td class="p-3">{{ rec.student.roll_no }}</td>
+          <td class="p-3 font-medium">{{ rec.student.name }}</td>
+          <td class="p-3">{{ rec.date|date:"Y-m-d" }}</td>
+          <td class="p-3">{{ rec.time|time:"h:i A" }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <p class="text-gray-400 text-center py-6">No attendance records found.</p>
+  {% endif %}
+</div>
+
+{% endblock %}

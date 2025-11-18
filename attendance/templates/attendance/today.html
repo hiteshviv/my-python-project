@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Live Attendance</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+
+<body class="bg-slate-900 text-white p-8">
+
+    <h1 class="text-3xl font-bold text-blue-300 mb-6">Live Attendance Dashboard</h1>
+
+    <div class="grid grid-cols-1 sm:grid-cols-3 gap-6 mb-6">
+        <div class="bg-blue-950/40 rounded-xl p-4 text-center">
+            <p class="text-blue-400 font-semibold">Total Present</p>
+            <h3 id="present_count" class="text-3xl font-bold">0</h3>
+        </div>
+
+        <div class="bg-green-950/40 rounded-xl p-4 text-center">
+            <p class="text-green-400 font-semibold">On Time</p>
+            <h3 id="ontime_count" class="text-3xl font-bold">0</h3>
+        </div>
+
+        <div class="bg-red-950/40 rounded-xl p-4 text-center">
+            <p class="text-red-400 font-semibold">Absent</p>
+            <h3 id="absent_count" class="text-3xl font-bold">0</h3>
+        </div>
+    </div>
+
+    <div class="overflow-x-auto rounded-xl">
+        <table class="min-w-full divide-y divide-gray-700">
+            <thead class="bg-slate-800 text-gray-300">
+                <tr>
+                    <th class="px-6 py-3 text-left">Name</th>
+                    <th class="px-6 py-3 text-left">Roll No</th>
+                    <th class="px-6 py-3 text-left">Time</th>
+                </tr>
+            </thead>
+            <tbody id="attendance_table" class="divide-y divide-gray-800"></tbody>
+        </table>
+    </div>
+
+    <script>
+        function loadAttendanceData() {
+            fetch("/attendance_data/")
+                .then(res => res.json())
+                .then(data => {
+                    document.getElementById("present_count").textContent = data.present_today;
+                    document.getElementById("ontime_count").textContent = data.present_today;
+                    document.getElementById("absent_count").textContent = data.absent_today;
+
+                    const table = document.getElementById("attendance_table");
+                    table.innerHTML = "";
+
+                    data.students.forEach(s => {
+                        table.innerHTML += `
+                        <tr>
+                            <td class="px-6 py-4">${s.name}</td>
+                            <td class="px-6 py-4">${s.roll_no}</td>
+                            <td class="px-6 py-4 text-gray-400">${s.time}</td>
+                        </tr>`;
+                    });
+                });
+        }
+
+        loadAttendanceData();
+        setInterval(loadAttendanceData, 3000);
+    </script>
+
+</body>
+</html>

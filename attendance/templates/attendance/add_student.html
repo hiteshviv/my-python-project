@@ -1,0 +1,47 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Add Student</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+
+<body class="bg-slate-900 text-white p-10">
+
+    <h1 class="text-3xl font-bold mb-6 text-blue-400">➕ Add New Student</h1>
+
+    {% if messages %}
+        {% for m in messages %}
+            <p class="p-3 bg-green-600/30 border border-green-500 rounded mb-4">
+                {{ m }}
+            </p>
+        {% endfor %}
+    {% endif %}
+
+    <form method="POST" enctype="multipart/form-data"
+          class="bg-slate-800 p-6 rounded-xl shadow-lg max-w-md">
+        {% csrf_token %}
+
+        <label>Student Name</label>
+        <input type="text" name="name"
+               class="w-full p-3 rounded bg-slate-700 border border-slate-600 mb-4"
+               required>
+
+        <label>Upload Photo</label>
+        <input type="file" name="photo" accept="image/*"
+               class="w-full p-3 rounded bg-slate-700 border border-slate-600 mb-6"
+               required>
+
+        <button class="bg-blue-600 hover:bg-blue-700 px-6 py-3 rounded-lg font-semibold">
+            ✅ Save Student
+        </button>
+    </form>
+
+    <!-- ✅ Always visible Go Back button -->
+    <a href="{% url 'home' %}" class="inline-block bg-blue-600 hover:bg-blue-700 px-4 py-2 rounded-lg mt-3">
+        ⬅ Go Back to Home
+    </a>
+
+</body>
+</html>
